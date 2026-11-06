@@ -212,24 +212,24 @@ function buildServer() {
 // --- HTTP (Streamable HTTP + sessões) ---
 const app = express();
 app.use(express.json({ limit: "1mb" }));
-
-// Auth do hop ChatGPT→servidor.
-app.use((req, res, next) => {
-  if (req.path === "/health") return next();
-  if (!MCP_AUTH_TOKEN) return next();
-  const auth = req.headers["authorization"] || "";
-  const m = /^Bearer\s+(.+)$/i.exec(String(auth).trim());
-  if (!m || m[1] !== MCP_AUTH_TOKEN) {
-    return res.status(401).json({ jsonrpc: "2.0", error: { code: -32001, message: "Unauthorized" }, id: null });
-  }
-  next();
-});
-
 app.get("/health", (_req, res) => res.json({ ok: true }));
+
+// Aceita o token por Authorization: Bearer <token> OU embutido na URL
+// (/mcp/<token>) — alguns clientes só deixam informar a URL. Sem token
+// configurado, libera (e o servidor avisa no log).
+function authed(req, res) {
+  if (!MCP_AUTH_TOKEN) return true;
+  const m = /^Bearer\s+(.+)$/i.exec(String(req.headers["authorization"] || "").trim());
+  if (m && m[1] === MCP_AUTH_TOKEN) return true;
+  if (req.params && req.params.token === MCP_AUTH_TOKEN) return true;
+  res.status(401).json({ jsonrpc: "2.0", error: { code: -32001, message: "Unauthorized" }, id: null });
+  return false;
+}
 
 const transports = {}; // sessionId -> transport
 
-app.post("/mcp", async (req, res) => {
+async function handlePost(req, res) {
+  if (!authed(req, res)) return;
   const sessionId = req.headers["mcp-session-id"];
   let transport;
   if (sessionId && transports[sessionId]) {
@@ -250,9 +250,10 @@ app.post("/mcp", async (req, res) => {
     return;
   }
   await transport.handleRequest(req, res, req.body);
-});
+}
 
-async function sessionRequest(req, res) {
+async function handleSession(req, res) {
+  if (!authed(req, res)) return;
   const sessionId = req.headers["mcp-session-id"];
   if (!sessionId || !transports[sessionId]) {
     res.status(400).send("Invalid or missing session ID");
@@ -260,8 +261,13 @@ async function sessionRequest(req, res) {
   }
   await transports[sessionId].handleRequest(req, res);
 }
-app.get("/mcp", sessionRequest);
-app.delete("/mcp", sessionRequest);
+
+// Dois formatos de rota: /mcp (token no header) e /mcp/<token> (token na URL).
+for (const path of ["/mcp", "/mcp/:token"]) {
+  app.post(path, handlePost);
+  app.get(path, handleSession);
+  app.delete(path, handleSession);
+}
 
 app.listen(PORT, () => {
   console.log(`SyncBOARD MCP em :${PORT} → ${BASE}  (auth ${MCP_AUTH_TOKEN ? "ON" : "OFF"})`);
