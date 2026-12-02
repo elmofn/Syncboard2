@@ -59,10 +59,22 @@ realtime, auditoria/provência). Essas a gente **porta como gabarito**, não cop
 | 8 | Hospedagem | **Azure Container Apps** (api) + **Static Web Apps** (web) | App Service | Containers, escala a zero, um pipeline |
 | 9 | Cobrança | **Stripe** (fase posterior) | Paddle | Padrão SaaS, bom p/ B2B |
 
-> As escolhas 3 e 5 são as mais "trocáveis". Se quiser **tudo nativo Azure**:
-> backend em **Azure Functions v4 (TS)** e auth em **Entra External ID**. Se quiser
-> **o mais rápido de validar**: NestJS + Clerk como está. O resto do blueprint não
-> muda com essa troca.
+> **Decisões cravadas (3 e 5):** **Backend = NestJS** e **Auth = Clerk**.
+> Rationale resumido abaixo; detalhe nas Seções 3 e 8.
+>
+> - **Backend NestJS (em Container Apps, adapter Fastify):** maturidade de
+>   estrutura (módulos, DI, guards p/ multi-tenancy e papéis), servidor
+>   persistente que lida bem com pool de conexões Postgres, WebSocket/realtime e
+>   jobs de fundo (Stripe/filas), e ecossistema de produto pronto. Container não
+>   tem cold start (ver `CONCEITOS.md`). Functions v4 ficaria barato parado mas
+>   sofre com cold start, pool de conexão e estrutura fina — bom p/ tool interno,
+>   fraco p/ produto.
+> - **Auth Clerk:** Organizations = Workspaces prontos (membros, convites,
+>   papéis), login social/MFA e UI prontos, caminho de SSO enterprise nos planos
+>   pagos. Grátis para começar (ver `CONCEITOS.md`).
+> - **Saída all-Azure (só se compliance exigir identidade 100% dentro da Azure):**
+>   trocar por **Azure Functions v4 (TS)** + **Entra External ID**. O resto do
+>   blueprint não muda.
 
 ---
 
@@ -305,21 +317,78 @@ termos/privacidade, trial.
 
 ---
 
-## 17. Riscos & decisões em aberto
+## 17. Decisões & riscos
 
+**Cravadas:**
+- **Backend = NestJS** (adapter Fastify) em Azure Container Apps. *(ver Seção 2/3)*
+- **Auth = Clerk** (Organizations = Workspaces). *(ver Seção 2/8)*
+- **Banco = PostgreSQL + Prisma.** *(ver Seção 2/6)*
+
+**Em aberto (decidir no caminho):**
 - **Realtime:** começar com WS do Nest e migrar p/ SignalR, ou já ir de SignalR?
   (Recomendo WS no MVP, SignalR quando escalar.)
-- **Auth:** Clerk (rápido, custo por MAU) vs Entra External ID (all-Azure, mais
-  setup). Decidir pelo trade-off velocidade × "tudo em casa".
-- **Backend:** NestJS (estrutura) vs Functions v4 (serverless puro, mais barato em
-  idle). Decidir pelo apetite por estrutura × simplicidade serverless.
 - **Migração de dados do app atual:** provavelmente **não migrar** (começar limpo);
   se precisar, script de importação por workspace numa fase posterior.
 - **Nome/branding do produto** (hoje carrega "travelcash"/"SyncBOARD").
+- **Clerk grátis:** conferir o teto de membros por organização no plano grátis se
+  um workspace passar de ~5–10 pessoas (ver `CONCEITOS.md`).
+
+---
+
+## 18. Fase 0 — passo a passo sequenciado (checklist inicial)
+
+Ordem sugerida para sair do zero até a fatia vertical no ar. Faça de cima para
+baixo; cada bloco é um commit (ou PR) pequeno.
+
+**A. Esqueleto do repo**
+1. [ ] Criar repo novo + `pnpm init` + `pnpm-workspace.yaml` + Turborepo.
+2. [ ] Pastas `apps/web`, `apps/api`, `packages/shared`, `packages/db`, `infra`.
+3. [ ] TypeScript base, ESLint + Prettier, `turbo.json` (dev/build/lint/test).
+4. [ ] `.env.example` + leitura de config (zod) em cada app.
+
+**B. Banco (packages/db)**
+5. [ ] Prisma init apontando p/ Postgres (local via Docker para dev).
+6. [ ] Schema inicial: `Workspace, User, Membership, Project, Task` (+ enums de
+   status e papel; `version` na Task).
+7. [ ] Primeira migration + client gerado + seed de 2 workspaces de teste.
+
+**C. Backend (apps/api — NestJS)**
+8. [ ] Nest + adapter Fastify + `PrismaModule`.
+9. [ ] Integração Clerk: validação do JWT (middleware/guard) → extrai `userId` +
+   `orgId`.
+10. [ ] `TenantContext` guard global: injeta `{ workspaceId, userId, role }`.
+11. [ ] `PrismaService` com escopo de tenant (filtro `workspaceId` automático).
+12. [ ] Webhook do Clerk: cria/atualiza `User`/`Workspace`/`Membership` locais.
+13. [ ] `TasksModule`: `GET /tasks` e `POST /tasks` (escopados por workspace,
+   validados com zod do `packages/shared`).
+
+**D. Frontend (apps/web)**
+14. [ ] Trazer design system do `web/` atual (tokens, tema, componentes base).
+15. [ ] Clerk no front: login + seletor/criação de organização (workspace).
+16. [ ] Tela de board mínima: listar e criar tarefa (consumindo a API).
+
+**E. Realtime (mínimo)**
+17. [ ] WS gateway no Nest por workspace; emitir `taskCreated`.
+18. [ ] Front assina e insere a tarefa nova ao vivo (teste com 2 abas).
+
+**F. Infra & deploy (infra + CI/CD)**
+19. [ ] IaC mínima (Bicep/Terraform): Postgres, Container Apps env, Static Web App,
+   Key Vault, Container Registry.
+20. [ ] GitHub Actions: lint+typecheck+test → build imagem `api` → deploy
+   `api` (Container Apps) e `web` (SWA) → rodar migration.
+21. [ ] Segredos no Key Vault (Postgres, Clerk).
+
+**G. Prova de fundação**
+22. [ ] Logar, criar workspace, criar tarefa — tudo no ambiente deployado.
+23. [ ] **Isolamento provado:** dois workspaces não enxergam dados um do outro.
+
+> Ao concluir F+G, a Fase 0 está "pronta" (ver Seção 15). A partir daí, Fase 1
+> (núcleo do board) portando o visual e as regras do app atual.
 
 ---
 
 ### Como usar este documento
-Leve-o para o repositório novo como `docs/BLUEPRINT.md` e comece pela **Fase 0 /
-Seção 15**. Cada fase vira um épico; a fatia vertical primeiro, o resto portando
+Leve-o para o repositório novo como `docs/BLUEPRINT.md` (junto com
+`CONCEITOS.md`) e comece pela **Seção 18 (passo a passo) / Seção 15 (critério de
+pronto)**. Cada fase vira um épico; a fatia vertical primeiro, o resto portando
 com o código atual como gabarito.
