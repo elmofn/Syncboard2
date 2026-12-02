@@ -353,6 +353,12 @@ termos/privacidade, trial.
 - **Clerk grátis:** conferir o teto de membros por organização no plano grátis se
   um workspace passar de ~5–10 pessoas (ver `CONCEITOS.md`).
 
+**Desktop (futuro, opcional):** se quisermos um app de Windows/Mac, **embrulhar o
+mesmo app web** com **Tauri** (leve) ou Electron → vira `.exe`/instalável, **um
+codebase só**, mesma API. Não construir um app nativo separado. Alternativa ainda
+mais leve: PWA (instalável direto do navegador). Decisão: **web-first**; desktop é
+uma casca posterior, não um produto à parte.
+
 ---
 
 ## 18. Fase 0 — passo a passo sequenciado (checklist inicial)
