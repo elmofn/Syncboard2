@@ -7,6 +7,26 @@
 
 ---
 
+## Stack em uma olhada (quem é quem)
+
+| Peça | Escolha | Onde roda |
+|---|---|---|
+| **Backend/API** | **NestJS** (TypeScript, adapter Fastify) | **Azure Container Apps** (container sempre ligado, sem cold start) |
+| **Banco** | **PostgreSQL + Prisma** | **Azure Database for PostgreSQL** |
+| **Login/usuários** | **Clerk** (Organizations = Workspaces) | serviço do Clerk (o backend valida o token dele) |
+| **Front** | **React + Vite** (o visual atual) | **Azure Static Web Apps** |
+| **Realtime** | WebSocket (Nest) → Azure SignalR ao escalar | Azure |
+| **Arquivos** | Azure Blob Storage | Azure |
+| **Segredos** | Azure Key Vault | Azure |
+
+**Fluxo de uma request:** usuário loga no **Clerk** (front) → recebe token com o
+workspace ativo → chama a **API NestJS** com o token → Nest **valida o token**,
+descobre usuário + workspace e um *guard* injeta o `TenantContext` → toda query
+no **Postgres** (Prisma) já sai filtrada por workspace (isolamento). Um **webhook
+do Clerk** espelha `User`/`Workspace`/`Membership` no Postgres.
+
+---
+
 ## 0. Contexto e objetivo
 
 O SyncBOARD é um quadro de tarefas (Kanban) com um diferencial: um **fluxo de
