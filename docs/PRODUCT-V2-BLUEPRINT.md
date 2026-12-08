@@ -159,9 +159,11 @@ tarefa*, não um papel global.)
 Tabelas principais (campos essenciais; `id` uuid, `createdAt`, `updatedAt` em
 todas; FKs com `workspaceId`):
 
-- **Workspace** — `id, name, slug, plan, stripeCustomerId`
+- **Workspace** — `id, name, slug, plan, stripeCustomerId, defaultSkin` (skin
+  padrão da empresa; ver Seção 7.1)
 - **User** — `id, clerkUserId, email, name, avatarUrl` (identidade global)
-- **Membership** — `workspaceId, userId, role` (único por par)
+- **Membership** — `workspaceId, userId, role, uiSkin` (`uiSkin` = preferência de
+  skin do usuário naquele workspace; `null` = herda `defaultSkin`; único por par)
 - **Project** — `workspaceId, name, color`
 - **Task** — `workspaceId, projectId, numericId (por workspace), title,
   description, status(enum), priority, progress, missingToComplete,
@@ -208,6 +210,55 @@ Do app atual, portar como **regras de negócio testadas** (referência:
 5. **Realtime + reconciliação:** eventos `taskCreated/Updated/Deleted/reordered`;
    guarda de reconciliação (versão de estágio de notificação + "ack" monotônico)
    para não aplicar updates obsoletos de outras abas.
+
+---
+
+## 7.1 Theming / Skins (aparência modular)
+
+O quadro pode vestir **várias "roupas" (skins)** sobre os **mesmos dados, na mesma
+posição** da tela. Troca-se a aparência (cores, tipografia, cantos, sombras,
+densidade, texturas) **sem tocar em dado, lógica ou layout**. É diferencial de
+produto (cada empresa/pessoa escolhe o visual) e barato de manter — desde que
+nasça desacoplado.
+
+**Três níveis (só o 1º entra agora):**
+1. **Skin** — mesma estrutura e posição, muda só o estilo. **É o escopo cravado.**
+2. **View preset** — muda o *arranjo* dos mesmos dados (kanban ↔ lista ↔ timeline).
+   Feature de venda; entra no roadmap pós-núcleo (Fase 1+), não no MVP.
+3. **Dashboard modular** (blocos reposicionáveis/arrastáveis) — bem depois, se um dia.
+
+**Regra de ouro:** dado e lógica **nunca** sabem qual skin está ativa. Componentes
+recebem dados e emitem eventos; a aparência vem **de fora**, via tokens.
+
+**Mecânica (contrato de tokens):**
+- **Tokens em CSS custom properties** (já é o padrão do `web/` atual). Existe um
+  **conjunto fechado de tokens** que *toda* skin obrigatoriamente define
+  (`--surface`, `--text`, `--radius`, `--font`, `--shadow`, `--density`, …).
+- **Um atributo no topo:** `<html data-skin="aurora">`. Trocar skin = trocar o
+  atributo. Zero re-render de lógica, zero remonte de componente.
+- **Cada skin é um arquivo de tokens** (`skins/aurora.css`, `skins/mono.css`,
+  `skins/glass.css`) que **só redefine os valores** das variáveis — **nunca**
+  remarca HTML nem muda posição.
+
+```css
+/* contrato: estes tokens SEMPRE existem; cada skin só muda o VALOR */
+:root             { --surface:…; --text:…; --radius:…; --font:…; --shadow:… }
+[data-skin=mono]  { --surface:…; --radius:0;  --shadow:none }
+[data-skin=glass] { --surface:…; --shadow:…;  --backdrop:blur(…) }
+```
+
+**Onde a preferência mora (ver Seção 6):**
+- `Workspace.defaultSkin` — a skin padrão da empresa (dono pode padronizar).
+- `Membership.uiSkin` — override por usuário naquele workspace (`null` = herda a
+  do workspace). Front resolve: `uiSkin ?? defaultSkin ?? 'base'`.
+
+**Limite do escopo "skin":** enquanto a diferença for **só estilo**, é um arquivo
+de tokens novo e nada mais. No dia em que uma skin precisar mudar **estrutura**
+(não só aparência), aí vira **variante de componente** via um pequeno *registry* —
+mas só quando a necessidade aparecer, nunca antecipado.
+
+**Investimento-chave:** **travar o contrato de tokens cedo.** É o que faz 3 (ou 30)
+skins saírem baratas. Se cada skin inventar token próprio, o sistema apodrece.
 
 ---
 
