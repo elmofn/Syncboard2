@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light" data-skin="padrao">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SyncBoard — Button</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600&family=Plus+Jakarta+Sans:wght@400;700;800&family=Bebas+Neue&family=DM+Sans:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+</head>
+<body>
+<header class="ds-toolbar">
+  <strong class="t-brand">SyncBoard</strong>
+  <span class="t-label-sm" style="color:var(--on-surface-variant)">· Button</span>
+  <span style="flex:1"></span>
+  <span class="grp"><label>Tema</label>
+    <button data-set="theme:light" aria-pressed="true">Claro</button>
+    <button data-set="theme:dark" aria-pressed="false">Escuro</button></span>
+  <span class="grp"><label>Skin</label>
+    <button data-set="skin:padrao" aria-pressed="true">Padrão</button>
+    <button data-set="skin:alto-contraste" aria-pressed="false">Alto contraste</button></span>
+</header>
+
+<main class="ds-sheet">
+  <h1 class="t-display">Button</h1>
+  <p class="t-body-md" style="color:var(--on-surface-variant)">Plus Jakarta Sans 700, 14px. Física da skin: Padrão eleva (ambiente); Alto contraste tem 2 etapas (hover eleva, clique zera a sombra).</p>
+
+  <!-- COMPONENT: button-primary -->
+  <section>
+    <h2>button-primary — variantes</h2>
+    <div class="ds-row">
+      <button class="btn btn--primary">Nova tarefa</button>
+      <button class="btn btn--secondary">Limpar</button>
+      <button class="btn btn--accent">Recebido, vou olhar!</button>
+      <button class="btn btn--danger">Excluir tarefa</button>
+      <button class="btn btn--primary" disabled>Salvando…</button>
+    </div>
+  </section>
+
+  <!-- COMPONENT: button-with-icon -->
+  <section>
+    <h2>button-with-icon — ícone + rótulo</h2>
+    <div class="ds-row">
+      <button class="btn btn--primary"><i class="ph ph-plus"></i>Nova tarefa</button>
+      <button class="btn btn--secondary"><i class="ph ph-pencil-simple"></i>Editar tarefa</button>
+      <button class="btn btn--accent"><i class="ph ph-hand-waving"></i>Solicitar atenção</button>
+      <button class="btn btn--primary"><i class="ph ph-paper-plane-tilt"></i>Enviar</button>
+    </div>
+  </section>
+
+  <!-- COMPONENT: button-icon -->
+  <section>
+    <h2>button-icon — só ícone (40×40)</h2>
+    <div class="ds-row">
+      <button class="btn btn--secondary btn--icon" aria-label="Notificações"><i class="ph ph-bell"></i></button>
+      <button class="btn btn--secondary btn--icon" aria-label="Tema"><i class="ph ph-moon"></i></button>
+      <button class="btn btn--secondary btn--icon" aria-label="Som"><i class="ph ph-speaker-high"></i></button>
+      <button class="btn btn--primary btn--icon" aria-label="Fechar"><i class="ph ph-x"></i></button>
+    </div>
+  </section>
+</main>
+
+<script>
+  const root = document.documentElement;
+  document.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', () => {
+    const [k, v] = b.dataset.set.split(':');
+    root.setAttribute('data-' + k, v);
+    document.querySelectorAll('[data-set^="' + k + ':"]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  }));
+</script>
+</body>
+</html>

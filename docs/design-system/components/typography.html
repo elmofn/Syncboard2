@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light" data-skin="padrao">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SyncBoard — Typography</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600&family=Plus+Jakarta+Sans:wght@400;700;800&family=Bebas+Neue&family=DM+Sans:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+</head>
+<body>
+<header class="ds-toolbar">
+  <strong class="t-brand">SyncBoard</strong>
+  <span class="t-label-sm" style="color:var(--on-surface-variant)">· Typography</span>
+  <span style="flex:1"></span>
+  <span class="grp"><label>Tema</label>
+    <button data-set="theme:light" aria-pressed="true">Claro</button>
+    <button data-set="theme:dark" aria-pressed="false">Escuro</button></span>
+  <span class="grp"><label>Skin</label>
+    <button data-set="skin:padrao" aria-pressed="true">Padrão</button>
+    <button data-set="skin:alto-contraste" aria-pressed="false">Alto contraste</button></span>
+</header>
+
+<main class="ds-sheet">
+  <h1 class="t-display">Typography</h1>
+  <p class="t-body-md" style="color:var(--on-surface-variant)">Cinco fontes por papel: Syne (marca), Bebas Neue (título de página), Plus Jakarta Sans (títulos/labels/botões), DM Sans (corpo/cards), Space Mono (códigos/%/horários). A tipografia é FIXA — não muda entre skins.</p>
+
+  <!-- COMPONENT: typography-display -->
+  <section>
+    <h2>typography-display — títulos</h2>
+    <div style="display:grid; gap:var(--space-md)">
+      <div class="t-brand">SyncBoard <span class="t-label-sm" style="color:var(--on-surface-variant)">· brand / Syne 600</span></div>
+      <div class="t-page-title">Quadro Kanban <span class="t-label-sm" style="color:var(--on-surface-variant)">· page-title / Bebas 38</span></div>
+      <div class="t-display">Display <span class="t-label-sm" style="color:var(--on-surface-variant)">· display-lg / PJS 28/800</span></div>
+      <div class="t-headline">Headline <span class="t-label-sm" style="color:var(--on-surface-variant)">· headline-lg / PJS 22/700</span></div>
+      <div class="t-column-title">Título de coluna <span class="t-label-sm" style="color:var(--on-surface-variant)">· column-title / PJS 18/700</span></div>
+      <div class="t-title">Título de seção <span class="t-label-sm" style="color:var(--on-surface-variant)">· title-md / PJS 16/700</span></div>
+    </div>
+  </section>
+
+  <!-- COMPONENT: typography-body -->
+  <section>
+    <h2>typography-body — leitura</h2>
+    <div style="display:grid; gap:var(--space-md); max-width:60ch">
+      <p class="t-body-lg">body-lg · DM Sans 16/400 — conteúdo do resumo e descrição de leitura confortável.</p>
+      <p class="t-body-md">body-md · DM Sans 14/400 — texto auxiliar, filtros e comentários.</p>
+      <p class="t-task-title">task-title · DM Sans 15/400 — título do card no quadro.</p>
+      <p class="t-page-subtitle">page-subtitle · DM Sans 14/400 — subtítulo de página.</p>
+    </div>
+  </section>
+
+  <!-- COMPONENT: typography-label -->
+  <section>
+    <h2>typography-label — rótulos e mono</h2>
+    <div class="ds-row">
+      <span class="t-label-lg">LABEL-LG · PJS 13/700</span>
+      <span class="t-label-sm">LABEL-SM · PJS 11.5/700</span>
+      <span class="t-mono">mono-tag · Space Mono — TC-489 · 40% · Hoje · 11:12</span>
+    </div>
+  </section>
+</main>
+
+<script>
+  const root = document.documentElement;
+  document.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', () => {
+    const [k, v] = b.dataset.set.split(':');
+    root.setAttribute('data-' + k, v);
+    document.querySelectorAll('[data-set^="' + k + ':"]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  }));
+</script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light" data-skin="padrao">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SyncBoard — Badge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600&family=Plus+Jakarta+Sans:wght@400;700;800&family=Bebas+Neue&family=DM+Sans:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+</head>
+<body>
+<header class="ds-toolbar">
+  <strong class="t-brand">SyncBoard</strong>
+  <span class="t-label-sm" style="color:var(--on-surface-variant)">· Badge</span>
+  <span style="flex:1"></span>
+  <span class="grp"><label>Tema</label>
+    <button data-set="theme:light" aria-pressed="true">Claro</button>
+    <button data-set="theme:dark" aria-pressed="false">Escuro</button></span>
+  <span class="grp"><label>Skin</label>
+    <button data-set="skin:padrao" aria-pressed="true">Padrão</button>
+    <button data-set="skin:alto-contraste" aria-pressed="false">Alto contraste</button></span>
+</header>
+
+<main class="ds-sheet">
+  <h1 class="t-display">Badge</h1>
+  <p class="t-body-md" style="color:var(--on-surface-variant)">Sempre cor + ícone + texto (nunca cor sozinha). Ícones Phosphor.</p>
+
+  <!-- COMPONENT: badge-status -->
+  <section>
+    <h2>badge-status — estados operacionais</h2>
+    <div class="ds-row">
+      <span class="badge" data-status="queue"><i class="ph ph-tray"></i>Fila</span>
+      <span class="badge" data-status="paused"><i class="ph ph-pause-circle"></i>Parado</span>
+      <span class="badge" data-status="progress"><i class="ph ph-spinner"></i>Andamento</span>
+      <span class="badge" data-status="review"><i class="ph ph-magnifying-glass"></i>Homologação</span>
+      <span class="badge" data-status="publish"><i class="ph ph-rocket"></i>Publicação</span>
+      <span class="badge" data-status="done"><i class="ph ph-check-circle"></i>Concluída</span>
+      <span class="badge" data-status="error"><i class="ph ph-warning"></i>Erro</span>
+    </div>
+  </section>
+
+  <!-- COMPONENT: badge-numeric -->
+  <section>
+    <h2>badge-numeric — contadores e código (Space Mono)</h2>
+    <div class="ds-row">
+      <span class="badge badge--numeric">02 TAREFAS</span>
+      <span class="badge badge--numeric">7</span>
+      <span class="badge badge--numeric">40%</span>
+      <span class="badge badge--code">TC-489</span>
+    </div>
+  </section>
+
+  <!-- COMPONENT: badge-dot -->
+  <section>
+    <h2>badge-dot — indicador de ponto (projeto / status)</h2>
+    <div class="ds-row">
+      <span class="badge badge--dot"><span class="dot" style="--dot:var(--primary)"></span>Cashia</span>
+      <span class="badge badge--dot"><span class="dot" style="--dot:var(--accent)"></span>SBNT</span>
+      <span class="badge badge--dot"><span class="dot" style="--dot:var(--status-review-fg)"></span>Tecnologia</span>
+    </div>
+  </section>
+</main>
+
+<script>
+  const root = document.documentElement;
+  document.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', () => {
+    const [k, v] = b.dataset.set.split(':');
+    root.setAttribute('data-' + k, v);
+    document.querySelectorAll('[data-set^="' + k + ':"]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  }));
+</script>
+</body>
+</html>

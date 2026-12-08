@@ -249,12 +249,14 @@ O manual `Syncboard-manual-visual.pdf`, as pranchas `syncboard-paleta.png` e `sy
 
 ## Components
 
-Component implementations live as individual HTML sticker sheet files in
-`components/`. Each file contains the canonical, styled HTML components with
-`<!-- COMPONENT: name -->` comment markers. Read each file before use.
+Implementação de referência em [`design-system/`](./design-system/): o contrato de
+tokens (`tokens.css`), os componentes (`components.css`) e as sticker sheets vivas
+em `design-system/components/*.html`, cada uma com marcadores
+`<!-- COMPONENT: name -->` e toggle de **tema × skin**. Veja
+[`design-system/README.md`](./design-system/README.md).
 
-- **Badge** → `@components/badge.html` — `badge-numeric`, `badge-dot`
-- **Button** → `@components/button.html` — `button-primary`, `button-icon`, `button-with-icon`
-- **Card** → `@components/card.html` — `card-elevated`, `card-action`, `card-interactive`, `card-interactive-2`
-- **Table** → `@components/table.html` — `table-standard`, `table-interactive`, `table-selectable`
-- **Typography** → `@components/typography.html` — `typography-display`, `typography-body`, `typography-label`
+- **Badge** → `design-system/components/badge.html` — `badge-status`, `badge-numeric`, `badge-dot`
+- **Button** → `design-system/components/button.html` — `button-primary`, `button-with-icon`, `button-icon`
+- **Card** → `design-system/components/card.html` — `card-elevated`, `card-action`, `card-interactive`, `card-interactive-2`
+- **Table** → `design-system/components/table.html` — `table-standard`, `table-interactive`, `table-selectable`
+- **Typography** → `design-system/components/typography.html` — `typography-display`, `typography-body`, `typography-label`
