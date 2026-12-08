@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light" data-skin="padrao">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SyncBoard — Table</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600&family=Plus+Jakarta+Sans:wght@400;700;800&family=Bebas+Neue&family=DM+Sans:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+</head>
+<body>
+<header class="ds-toolbar">
+  <strong class="t-brand">SyncBoard</strong>
+  <span class="t-label-sm" style="color:var(--on-surface-variant)">· Table</span>
+  <span style="flex:1"></span>
+  <span class="grp"><label>Tema</label>
+    <button data-set="theme:light" aria-pressed="true">Claro</button>
+    <button data-set="theme:dark" aria-pressed="false">Escuro</button></span>
+  <span class="grp"><label>Skin</label>
+    <button data-set="skin:padrao" aria-pressed="true">Padrão</button>
+    <button data-set="skin:alto-contraste" aria-pressed="false">Alto contraste</button></span>
+</header>
+
+<main class="ds-sheet">
+  <h1 class="t-display">Table</h1>
+  <p class="t-body-md" style="color:var(--on-surface-variant)">Visão Lista. Cabeçalho em label-sm caixa-alta; corpo em DM Sans. Estado como badge.</p>
+
+  <!-- COMPONENT: table-standard -->
+  <section>
+    <h2>table-standard</h2>
+    <table class="table">
+      <thead><tr><th>Tarefa</th><th>Estado</th><th>Responsáveis</th><th>Prazo</th><th>Progresso</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="badge badge--code">TC-489</span> Leitura de cartão de embarque</td>
+          <td><span class="badge" data-status="progress"><i class="ph ph-spinner"></i>Andamento</span></td>
+          <td><span class="avatar-flow"><span class="avatar">EL</span><span class="avatar">CS</span></span></td>
+          <td class="t-mono">Hoje · 11:12</td>
+          <td style="min-width:120px"><div class="progress"><div class="progress__bar" style="width:40%"></div></div></td>
+        </tr>
+        <tr>
+          <td><span class="badge badge--code">TC-492</span> Pagamento com QR Code</td>
+          <td><span class="badge" data-status="review"><i class="ph ph-magnifying-glass"></i>Homologação</span></td>
+          <td><span class="avatar-flow"><span class="avatar">CS</span></span></td>
+          <td class="t-mono">Sem prazo</td>
+          <td style="min-width:120px"><div class="progress"><div class="progress__bar" style="width:80%"></div></div></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- COMPONENT: table-interactive -->
+  <section>
+    <h2>table-interactive — linhas clicáveis (hover)</h2>
+    <table class="table table--interactive">
+      <thead><tr><th>Tarefa</th><th>Solicitante</th><th>Prioridade</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge badge--code">TC-501</span> Anexos em comentários</td><td>Elmo</td><td><span class="badge badge--numeric" style="border:none">Média</span></td></tr>
+        <tr><td><span class="badge badge--code">TC-505</span> Blocos de conteúdo da tarefa</td><td>Cashia</td><td><span class="badge" data-status="error" style="padding:2px 6px">Crítica</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- COMPONENT: table-selectable -->
+  <section>
+    <h2>table-selectable — com seleção</h2>
+    <table class="table table--selectable table--interactive">
+      <thead><tr><th><input type="checkbox" aria-label="Selecionar tudo"></th><th>Tarefa</th><th>Estado</th></tr></thead>
+      <tbody>
+        <tr><td><input type="checkbox" aria-label="Selecionar TC-468"></td><td><span class="badge badge--code">TC-468</span> Fechamento do detalhe</td><td><span class="badge" data-status="done"><i class="ph ph-check-circle"></i>Concluída</span></td></tr>
+        <tr><td><input type="checkbox" aria-label="Selecionar TC-471"></td><td><span class="badge badge--code">TC-471</span> Homologação do admin</td><td><span class="badge" data-status="paused"><i class="ph ph-pause-circle"></i>Parado</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<script>
+  const root = document.documentElement;
+  document.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', () => {
+    const [k, v] = b.dataset.set.split(':');
+    root.setAttribute('data-' + k, v);
+    document.querySelectorAll('[data-set^="' + k + ':"]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  }));
+</script>
+</body>
+</html>

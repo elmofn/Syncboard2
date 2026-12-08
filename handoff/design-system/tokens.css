@@ -1,0 +1,120 @@
+/* =====================================================================
+   SyncBoard — Contrato de tokens (implementa a Seção 7.1 do blueprint)
+   ---------------------------------------------------------------------
+   Dois eixos independentes:
+     - TEMA  -> [data-theme="light|dark"]  (preferência local do usuário)
+     - SKIN  -> [data-skin="padrao|alto-contraste"]  (preferência de produto)
+   Componentes consomem SÓ var(--token). Nunca hex/px literais.
+   ===================================================================== */
+
+/* ---------------------------------------------------------------------
+   1. FIXO — compartilhado por TODA skin (muda só por TEMA)
+   --------------------------------------------------------------------- */
+:root {
+  /* Marca */
+  --ink: #111827;
+  --on-ink: #F5F7FA;
+  --accent: #D6F46A;
+  --on-accent: #111827;
+
+  /* Trilhas / auxiliares */
+  --progress-track: #CBD5E1;
+
+  /* Estados operacionais (par bg/fg + borda do erro) — não mudam por tema */
+  --status-queue-bg: #EDF1F6;     --status-queue-fg: #495A70;
+  --status-paused-bg: #FFF1DD;    --status-paused-fg: #8C5000;
+  --status-progress-bg: #EAF0FF;  --status-progress-fg: #214CC8;
+  --status-review-bg: #F2EAFB;    --status-review-fg: #713AA3;
+  --status-publish-bg: #E4F3ED;   --status-publish-fg: #17674D;
+  --status-done-bg: #EDF1F6;      --status-done-fg: #495A70;
+  --status-error-bg: #FFF0EE;     --status-error-fg: #A62A24;
+  --status-error-border: #FF9488;
+
+  /* Tema CLARO (default) */
+  --primary: #244FDB;             --on-primary: #FFFFFF;
+  --surface: #F5F7FA;             --on-surface: #111827;
+  --surface-container: #FFFFFF;   --on-surface-container: #111827;
+  --on-surface-variant: #526174;
+  --outline: #111827;             --outline-variant: #94A3B8;
+  --border-strong: #7B8798;       /* controles/ações secundárias */
+  --danger: #A62A24;              --on-danger: #FFFFFF;
+
+  /* Foco (invariante: 3px, offset 3px) */
+  --focus: #244FDB;
+
+  /* Famílias tipográficas (papel -> fonte) */
+  --font-brand: "Syne", system-ui, sans-serif;            /* assinatura da marca */
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif; /* títulos/labels/botões */
+  --font-page-title: "Bebas Neue", Impact, sans-serif;    /* título de página caixa-alta */
+  --font-body: "DM Sans", system-ui, sans-serif;          /* corpo/cards/leitura */
+  --font-mono: "Space Mono", ui-monospace, monospace;     /* códigos/%/horários/iniciais */
+
+  /* Escala de espaçamento */
+  --space-xs: 4px;  --space-sm: 8px;  --space-md: 12px;
+  --space-lg: 16px; --space-xl: 24px; --space-2xl: 32px;
+
+  /* Escala de raios (valores; a skin escolhe quais aplicar) */
+  --radius-sm: 6px;  --radius: 10px;  --radius-md: 12px;
+  --radius-lg: 16px; --radius-full: 9999px;
+
+  /* Movimento base (a skin modula a física) */
+  --motion-state: 80ms;   /* state-change */
+  --motion-enter: 150ms;  /* surface-enter */
+  --motion-exit: 120ms;   /* surface-exit */
+}
+
+:root[data-theme="dark"] {
+  --surface: #111827;             --on-surface: #F5F7FA;
+  --surface-container: #1B2536;   --on-surface-container: #F5F7FA;
+  --on-surface-variant: #B5C1D0;
+  --outline: #F5F7FA;             --outline-variant: #475569;
+  --border-strong: #91A1B8;
+  --danger: #FFB6AD;              --on-danger: #111827;
+}
+
+/* ---------------------------------------------------------------------
+   2. SKIN — o conjunto FECHADO de tokens que a "roupa" controla
+   (apenas: borda, sombra, raios aplicados, movimento, superfície)
+   --------------------------------------------------------------------- */
+
+/* Skin PADRÃO (Moderno) — default também no :root para nunca ficar sem estilo */
+:root,
+:root[data-skin="padrao"] {
+  --border-width: 1px;
+  --border-role: var(--outline-variant);
+
+  --radius-control: var(--radius);      /* 10px */
+  --radius-card: var(--radius-md);      /* 12px */
+  --radius-pill: var(--radius-full);
+
+  --shadow-card: 0 1px 2px rgba(17, 24, 39, .06), 0 1px 3px rgba(17, 24, 39, .10);
+  --shadow-raised: 0 6px 16px rgba(17, 24, 39, .14);
+  --shadow-modal: 0 20px 48px rgba(17, 24, 39, .22);
+
+  --motion-dur: 180ms;
+  --motion-ease: cubic-bezier(.2, 0, 0, 1);
+  --surface-blur: saturate(180%) blur(12px);  /* top bar translúcida */
+}
+
+/* Skin ALTO CONTRASTE (Neubrutalismo Arredondado) */
+:root[data-skin="alto-contraste"] {
+  --border-width: 2px;
+  --border-role: var(--outline);        /* ink no claro, claro no escuro */
+
+  --radius-control: var(--radius);      /* 10px */
+  --radius-card: var(--radius-md);      /* 12px */
+  --radius-pill: var(--radius-full);
+
+  --shadow-card: 2px 2px 0 var(--outline);
+  --shadow-raised: 4px 4px 0 var(--outline);
+  --shadow-modal: 6px 6px 0 var(--outline);
+
+  --motion-dur: 80ms;
+  --motion-ease: linear;
+  --surface-blur: none;
+}
+
+/* Respeitar preferência de movimento reduzido (invariante) */
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion-dur: 0ms; }
+}

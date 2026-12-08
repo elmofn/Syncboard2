@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light" data-skin="padrao">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SyncBoard — Card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600&family=Plus+Jakarta+Sans:wght@400;700;800&family=Bebas+Neue&family=DM+Sans:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+</head>
+<body>
+<header class="ds-toolbar">
+  <strong class="t-brand">SyncBoard</strong>
+  <span class="t-label-sm" style="color:var(--on-surface-variant)">· Card</span>
+  <span style="flex:1"></span>
+  <span class="grp"><label>Tema</label>
+    <button data-set="theme:light" aria-pressed="true">Claro</button>
+    <button data-set="theme:dark" aria-pressed="false">Escuro</button></span>
+  <span class="grp"><label>Skin</label>
+    <button data-set="skin:padrao" aria-pressed="true">Padrão</button>
+    <button data-set="skin:alto-contraste" aria-pressed="false">Alto contraste</button></span>
+</header>
+
+<main class="ds-sheet">
+  <h1 class="t-display">Card</h1>
+  <p class="t-body-md" style="color:var(--on-surface-variant)">Superfície elevada. Interativos herdam a física da skin. Passe o mouse para ver a diferença entre as skins.</p>
+
+  <!-- COMPONENT: card-elevated -->
+  <section>
+    <h2>card-elevated — painel/card simples</h2>
+    <div class="ds-grid">
+      <div class="card card--elevated">
+        <h3 class="t-title">Capacidade da sprint</h3>
+        <p class="t-body-md" style="color:var(--on-surface-variant); margin-top:var(--space-sm)">Superfície elevada com título em Plus Jakarta Sans e corpo em DM Sans.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPONENT: card-action -->
+  <section>
+    <h2>card-action — card com ações no rodapé</h2>
+    <div class="ds-grid">
+      <div class="card">
+        <h3 class="t-title">Encaminhar tarefa</h3>
+        <p class="t-body-md" style="color:var(--on-surface-variant); margin-top:var(--space-sm)">Escolha o novo responsável e deixe a orientação de continuidade.</p>
+        <div class="card__footer">
+          <button class="btn btn--secondary">Cancelar</button>
+          <button class="btn btn--primary">Encaminhar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPONENT: card-interactive -->
+  <section>
+    <h2>card-interactive — card de tarefa (Quadro)</h2>
+    <div class="ds-grid">
+      <article class="card card--interactive" tabindex="0">
+        <div class="card__row">
+          <span class="badge badge--code">TC-489</span>
+          <span class="card__meta"><span class="badge" data-status="error" style="padding:2px 6px">Crítica</span><i class="ph ph-dots-three"></i></span>
+        </div>
+        <h3 class="t-task-title">Integrar leitura de cartão de embarque no app</h3>
+        <span class="chip"><span class="dot" style="--dot:var(--primary)"></span>Cashia</span>
+        <div>
+          <div class="card__meta" style="justify-content:space-between; margin-bottom:4px">
+            <span class="t-label-sm">Progresso informado</span><span class="badge badge--numeric" style="border:none; background:transparent">40%</span>
+          </div>
+          <div class="progress"><div class="progress__bar" style="width:40%"></div></div>
+        </div>
+        <div class="card__people">
+          <span class="avatar-flow"><span class="avatar">EL</span><span class="sep">→</span><span class="avatar">CS</span></span>
+          <span class="card__meta"><i class="ph ph-chat-circle"></i>3</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- COMPONENT: card-interactive-2 -->
+  <section>
+    <h2>card-interactive-2 — card de pessoa / anexo</h2>
+    <div class="ds-grid">
+      <article class="card card--interactive-2" tabindex="0">
+        <div class="card__row" style="justify-content:flex-start; gap:var(--space-md)">
+          <span class="avatar" style="width:40px;height:40px;font-size:14px">CS</span>
+          <span>
+            <div class="t-label-lg">Cashia Santos</div>
+            <div class="t-body-md" style="color:var(--on-surface-variant)">Mobile Architect</div>
+          </span>
+        </div>
+      </article>
+      <article class="card card--interactive-2" tabindex="0">
+        <div class="card__row" style="justify-content:flex-start; gap:var(--space-md)">
+          <span class="btn btn--icon btn--secondary" aria-hidden="true"><i class="ph ph-file"></i></span>
+          <span>
+            <div class="t-label-lg">cartao-embarque.pdf</div>
+            <div class="t-body-md" style="color:var(--on-surface-variant)">Vinculado à tarefa</div>
+          </span>
+          <span style="flex:1"></span>
+          <button class="btn btn--icon btn--secondary" aria-label="Visualizar"><i class="ph ph-eye"></i></button>
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<script>
+  const root = document.documentElement;
+  document.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', () => {
+    const [k, v] = b.dataset.set.split(':');
+    root.setAttribute('data-' + k, v);
+    document.querySelectorAll('[data-set^="' + k + ':"]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  }));
+</script>
+</body>
+</html>
