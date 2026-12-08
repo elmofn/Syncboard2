@@ -1,174 +1,260 @@
-# Syncboard — Design System "Fluxo v2" (captura da identidade para o novo frontend)
+---
+name: "SyncBoard"
+description: "Sistema de design do SyncBoard com dois modos de layout: Padrão (Moderno, com bordas sutis de 1px, cantos arredondados e sombras ambientes) e Alto Contraste (Neubrutalismo Arredondado, com bordas espessas de 2px em ink, sombras sólidas deslocadas e resposta tátil mecânica)."
+---
 
-> **Propósito.** Capturar a identidade visual atual do Syncboard a partir de **fontes limpas** — os tokens oficiais (`app/assets/brand-v2/brand-tokens.json`), os vetores da marca (`app/assets/brand-v2/*.svg`) e os **estilos computados reais** extraídos do pilot de componentes renderizado em Chromium headless — para reconstruí-la no `web/` (React+Vite+TS) **sem portar o CSS poluído** (`custom.css` + `*-v2.css`). Passo 1a' do roadmap. Extração: 2026-10-20.
->
-> **Como foi capturado.** Tokens: `brand-tokens.json` (fonte oficial). Valores de componente: renderização headless de `app/ui-v2.html` (o "pilot" Fluxo v2, que usa só `fluxo-v2.css` e não depende de backend) + leitura de `getComputedStyle`, em tema claro e escuro. Login: `app/login.html`. Os valores abaixo são os **efetivamente aplicados** no browser, não transcrição do CSS-fonte.
-
-## 1. Fundamentos (tokens)
-
-Fonte: `brand-tokens.json` → direção **"Fluxo"**. Confirmados batendo com os estilos computados.
-
-### 1.1 Cores de marca (base)
-| Token | Hex | Uso |
-|---|---|---|
-| `ink` | `#111827` | texto principal; fundo escuro; fundo de chip ativo/avatar |
-| `accent` | `#D6F46A` | destaque "lima"; texto sobre ink (chip ativo/avatar); botão de destaque |
-| `action` | `#244FDB` | ação primária (botões), foco, links; "cobalto" |
-| `surface` | `#F5F7FA` | fundo da aplicação (claro) |
-| `muted` | `#526174` | texto secundário/metadados |
-| `borderStrong` | `#7B8798` | borda de controles (inputs, botão secundário) no tema claro |
-| `focus` | `#244FDB` | anel de foco (= action) |
-
-### 1.2 Superfícies (tema claro / tema escuro)
-| Papel | Claro | Escuro* |
-|---|---|---|
-| Fundo app | `#F5F7FA` | `#111827` |
-| Painel / card | `#FFFFFF` | `#1B2536` |
-| Borda de painel/card | `#DCE2EA` | `#3B4A60` |
-| Borda forte (controles) | `#7B8798` | `#91A1B8` |
-| Texto principal | `#111827` | `#F5F7FA` |
-| Texto secundário (muted/help) | `#526174` | `#B5C1D0` |
-| Texto de erro | `#A62A24` | `#FFB6AD` |
-
-\* **Tema escuro é provisório** — o `README` da marca diz que é "proposta de compatibilidade para validação", ainda não homologada. Capturado para referência; tratar como opcional no `web/` até aprovação.
-
-### 1.3 Tipografia
-- **Família:** `Plus Jakarta Sans` (Google Fonts), fallback `system-ui, sans-serif`. Pesos usados: 400, 500, 600, 700, 800.
-- **Escala** (do token, confirmada no render):
-  | Papel | Tamanho | Peso | Line-height | Letter-spacing |
-  |---|---|---|---|---|
-  | Título (h1) | 28px | 700 | 1.25 (35px) | −0.98px (≈ −0.035em) |
-  | Subtítulo (h2) | 20px | 700 | 28px | −0.4px |
-  | Corpo (body) | 16px | 400 | 1.6 (25.6px) | normal |
-  | Controle (botão/input/label) | 14px | 400 (label/botão 700) | — | normal |
-  | Metadado (help/erro/badge/chip) | 12px | 400 (badge/chip 700) | 18px | normal |
-
-### 1.4 Espaçamento, raio, foco, movimento
-- **Escala de espaçamento:** `4 · 8 · 12 · 16 · 24 · 32` (px). Padding observado: chip/badge `4px 8px`, botão `8px 16px`, input `12px`, card `16px`, painel `24px`, empty `32px 16px`.
-- **Raios:** controle `7px` · card `9px` · painel `12px` (batem com o token exatamente).
-- **Foco:** cor `#244FDB`, espessura `3px`, offset `3px`.
-- **Movimento:** duração `120ms`; respeitar `prefers-reduced-motion`.
-
-## 2. Marca (ativos limpos)
-
-Fonte: `app/assets/brand-v2/` (kit aprovado por Felipe em 14/10/2026, grafia **SyncBOARD**, sem sufixo "NT"). 13 SVGs, geometria original preservada.
-
-- **Símbolo:** cubo modular isométrico 3×3. Paleta do cubo: estrutura/texto `#111827`, topo `#D6F46A`, face esquerda `#244FDB`, face direita `#F5F7FA`.
-- **Assinatura (logo + wordmark):** `logo-primary-light.svg` (texto navy p/ fundo claro), `logo-primary-dark.svg` (texto claro p/ fundo escuro), e versões mono `logo-primary-mono-{light,dark}.svg`. Wordmark "SyncBOARD" em Liberation Sans Bold **convertido em curvas** (independe de fonte instalada). Proporção da assinatura: **413.617 × 96** — preservar.
-- **Marca isolada (cubo):** `mark-primary.svg` / `mark-primary-light.svg` (cubo completo), `mark-primary-mono*.svg` (uma cor), `mark-small.svg` / `favicon.svg` (símbolo simplificado para 16–24px), `mark-small-mono*.svg`.
-- **Regras de uso:** assinatura a partir de **176px** (mínimo), cubo completo a partir de **32px**, símbolo simplificado abaixo de 32px (mín. 16px). Área livre mínima de 12 unidades (viewBox 96). Não distorcer, girar ou sombrear.
-- **Animação:** GIF do cubo (`app/assets/cube-assembly-{128,512}.gif`, com fallback `cube-static-512.png`) usado na splash de carregamento e no login. ⚠️ Hoje embutido em base64 no `login.html` (2.2MB) — no `web/` referenciar como arquivo (otimização da Fase 6).
-
-> **Nota:** há `manifest.json` com hashes SHA-256 dos SVGs. Ao migrar os assets para o `web/`, copiá-los do kit `brand-v2/` sem redesenhar.
-
-## 3. Biblioteca de componentes (valores computados verificados)
-
-Todos herdam a família tipográfica. Cores em hex; valores extraídos do render do pilot.
-
-### 3.1 Botões (`.sb-button`) — 14px/700, radius 7px, padding 8px 16px
-| Variante | Fundo | Texto | Borda |
+# SyncBoard | Identidade visual
+**Levantamento: 02/12/2026.** A tela pública de acesso foi conferida em produção. Para as telas internas, a referência é a [revisão da main consultada](https://github.com/techtravelcash/syncboard/commit/a8a40aacaa3bc0ac80afa73e95f297da4702f8d0) e o [workflow de publicação](https://github.com/techtravelcash/syncboard/blob/a8a40aacaa3bc0ac80afa73e95f297da4702f8d0/.github/workflows/azure-static-web-apps-purple-forest-04967e110.yml), que aponta para `web/` → `dist`. Não foi aberta sessão autenticada para esta revisão. Por isso, **“integrado”** significa que há referência no frontend consultado, não que cada tela interna foi conferida em produção. Nenhuma alteração foi feita no Syncboard.
+## 1. Marca
+- **Nome:** SyncBoard (grafia oficial com “Board” em Title Case e sem o sufixo NT). O nome histórico do projeto não faz parte da assinatura do produto.
+- **Símbolo Fluxo:** cubo isométrico modular 3×3. Contorno navy; faces em lima, azul e neutro claro. O favicon usa as três faces chapadas, sem a grade, para preservar a leitura em escala pequena.
+- **Assinatura horizontal:** cubo seguido do nome em **Liberation Sans Bold convertida em curvas**. Não depende de fonte instalada para renderizar. Proporção original **413,617 × 96**. Usar texto navy em fundo claro e texto claro sobre fundo escuro. As versões monocromáticas existem no kit, mas não substituem os SVGs coloridos usados no login.
+- **Referência de aplicação do kit:** assinatura a partir de 176 px de largura quando houver espaço, símbolo completo a partir de 32 px, versão reduzida a partir de 16 px; respiro de 12 unidades no viewBox 96 × 96. Esses valores são diretrizes do kit, não garantias do layout atual: a sidebar React usa o símbolo completo a 28 × 28 px.
+- **Login publicado:** painel institucional escuro à esquerda no desktop, com assinatura clara, cubo e a mensagem “Seu trabalho. Em sintonia.”; painel de acesso com “Bom ter você por aqui.”, botão Google e alternância de tema. O HTML inclui assinaturas móveis clara/escura e favicon embutidos. O slogan de rodapé é “Clareza em cada etapa.”
+## 2. Cores em uso no código
+### Marca, superfícies e ações
+| Papel | Claro | Escuro | Uso |
 |---|---|---|---|
-| Primária (padrão) | `#244FDB` | `#FFFFFF` | — |
-| Secundária | `#FFFFFF` (dark: `#111827`) | `#111827` (dark: `#F5F7FA`) | `1px #7B8798` (dark: `#91A1B8`) |
-| Destaque (accent) | `#D6F46A` | `#111827` | — |
-| Perigo (danger) | `#A62A24` | `#FFFFFF` | — |
-| Desabilitado | fundo acinzentado, texto reduzido | — | — |
-| Carregando | mostra `.sb-spinner` + texto "Carregando…" | — | — |
+| Navy `ink` | `#111827` | `#111827` | Base institucional; sidebar e chips ativos |
+| Lima `accent` | `#D6F46A` | `#D6F46A` | Destaque com texto navy |
+| Azul `action` / foco | `#244FDB` | `#244FDB` | Ação primária, links e contorno de foco; branco sobre azul nos botões |
+| Fundo do app | `#F5F7FA` | `#111827` | Área de trabalho |
+| Painéis e cards | `#FFFFFF` | `#1B2536` | Superfícies elevadas |
+| Borda de painel | `#DCE2EA` | `#3B4A60` | Divisórias, cards e painéis |
+| Borda forte | `#7B8798` | `#91A1B8` | Controles e ações secundárias |
+| Texto principal | `#111827` | `#F5F7FA` | Títulos e conteúdo |
+| Texto secundário | `#526174` | `#B5C1D0` | Metadados e instruções |
+| Perigo `danger` | `#A62A24` | `#FFB6AD` | Ações destrutivas e erros, conforme o componente |
+O tema escuro está implementado em CSS e no controle do frontend, apesar de o documento histórico o chamar de provisório. A implementação não equivale a homologação. Na aplicação React, o tema é aplicado via `data-theme` e a preferência é guardada localmente.
+### Estados operacionais
+| Estado | Fundo | Texto | Ícone (Phosphor) |
+|---|---|---|---|
+| Fila | `#EDF1F6` | `#495A70` | Tray |
+| Parado | `#FFF1DD` | `#8C5000` | PauseCircle |
+| Andamento | `#EAF0FF` | `#214CC8` | Spinner |
+| Homologação | `#F2EAFB` | `#713AA3` | MagnifyingGlass |
+| Publicação | `#E4F3ED` | `#17674D` | Rocket |
+| Concluída | `#EDF1F6` | `#495A70` | CheckCircle; fora das colunas ativas |
+| Erro | `#FFF0EE` | `#A62A24` | Token de feedback, não coluna |
+Os badges usam texto e ícone além da cor. As cinco colunas do quadro usam um filete com a cor do estado. As cores de estado não devem ser confundidas com as séries sugeridas para gráficos.
 
-### 3.2 Chips de filtro (`.sb-chip`) — 12px/700, radius 7px, padding 4px 8px
-- **Ativo** (`aria-pressed="true"`): fundo `#111827`, texto `#D6F46A`.
-- **Inativo**: fundo `#EDF1F6`, texto `#495A70`, borda `1px #7B8798` (reutiliza a paleta do status "Fila").
+```yaml
+colors:
+  ink: "#111827"
+  on-ink: "#F5F7FA"
+  accent: "#D6F46A"
+  on-accent: "#111827"
+  progress-track: "#CBD5E1"
+  status-queue: "#EDF1F6"
+  on-status-queue: "#495A70"
+  status-paused: "#FFF1DD"
+  on-status-paused: "#8C5000"
+  status-progress: "#EAF0FF"
+  on-status-progress: "#214CC8"
+  status-review: "#F2EAFB"
+  on-status-review: "#713AA3"
+  status-publish: "#E4F3ED"
+  on-status-publish: "#17674D"
+  status-done: "#EDF1F6"
+  on-status-done: "#495A70"
+  status-error: "#FFF0EE"
+  status-error-border: "#FF9488"
+  on-status-error: "#A62A24"
+  shadow-inverse-orange: "#FF6B1A"
+  light:
+    primary: "#244FDB"
+    on-primary: "#FFFFFF"
+    surface: "#F5F7FA"
+    on-surface: "#111827"
+    surface-container: "#FFFFFF"
+    on-surface-container: "#111827"
+    on-surface-variant: "#526174"
+    outline: "#111827"
+    outline-variant: "#94A3B8"
+    danger: "#A62A24"
+    on-danger: "#FFFFFF"
+  dark:
+    primary: "#244FDB"
+    on-primary: "#FFFFFF"
+    surface: "#111827"
+    on-surface: "#F5F7FA"
+    surface-container: "#1B2536"
+    on-surface-container: "#F5F7FA"
+    on-surface-variant: "#B5C1D0"
+    outline: "#F5F7FA"
+    outline-variant: "#475569"
+    danger: "#FFB6AD"
+    on-danger: "#111827"
+```
+## 3. Tipografia, componentes e composição
+- **Fontes consolidadas do sistema (Google Fonts):**
+  - **Syne 600** (`brand`): assinatura da marca **SyncBoard** no cabeçalho global e no login.
+  - **Bebas Neue 400** (`page-title`): títulos principais de página em caixa alta (`QUADRO KANBAN`).
+  - **Plus Jakarta Sans 700** (`column-title`, `label-lg`, `label-sm`, título da tarefa no modal): títulos de colunas, título da tarefa no detalhe (`24px`), títulos de seção do resumo (**Progresso**, **Estado**, **Prioridade**, **Projeto**, **Fluxo**) e **Atenção recebida**, nomes dos autores nos comentários, botões de ação (`Atenção (1)`, `Nova tarefa`, `Limpar`, `Recebido, vou olhar!`, `Salvar alterações`), abas e badge de contexto (`Tecnologia`).
+  - **DM Sans 400** (`page-subtitle`, `task-title`, leitura e seletores): subtítulos de página, títulos dos cards no quadro, campos de busca/filtros/seletores, descrições (`20px`, incluindo trechos de código na mesma fonte), conteúdo do resumo (**Estado**, **Prioridade**, **Projeto**, **Fluxo** e nomes de pessoas em `body-lg`), comentários (texto, rótulo sem caixa alta e campo de entrada) e mensagem de **Atenção recebida** (`body-lg`).
+  - **Space Mono 400/700** (`mono-tag`): códigos de tarefa (`TC-489`), contadores (`02 TAREFAS`, `7`, `3`, `5`), etiquetas do topo do modal (`12,5px`, sem sombra), faixas soldadas de papéis (**Solicitante**, **Responsáveis**, **Homologador** em 700), porcentagens (`40%`), horários (`Atualizado há 18 min` a `14px`, `Hoje · 11:12`) e iniciais nos avatares.
+- **Geometria e proporção de viewport:** espaçamento `4/8/12/16/24/32 px`; cantos arredondados em escala consistente (`sm: 6px` em tags `TC-*`, contadores `02 TAREFAS` / `8`, badge `Tecnologia`, abas e botões compactos; `DEFAULT: 10px` em botões de ação, buscas e seletores; `md: 12px` em colunas do quadro com `overflow-hidden`, cards de tarefas, barra de filtros, cartões de pessoas/anexos e bloco de sprint; `lg: 16px` em modais e lightbox; `full: 9999px` em avatares, indicadores de ponto, barras de progresso e barra de rolagem). No desktop, o shell trava na altura da tela (`h-dvh`), mantendo cabeçalho superior, sidebar proporcional (`clamp(220px, 17vw, 260px)`) e barra de filtros sempre visíveis enquanto apenas a área das colunas rola.
+- **Navegação:** sidebar navy com cubo, nome e seções Home, Quadro, Lista, Arquivados e Users; barra superior ponta a ponta com badge `Tecnologia` (`rounded-sm`), som, tema, sino e avatar circular `CS`. Nas larguras até 960 px, a sidebar vira menu lateral acionado pelo topo.
+- **Home:** quatro KPIs de tarefas ativas, paradas, em homologação e em publicação; bloco de tarefas e área lateral de atenção. O grid de KPIs vira duas colunas até 960 px.
+- **Quadro:** barra de busca e filtros (`rounded-md`) sem sombra externa, aplicando sombra individual (`2px 2px 0px`) em cada campo/controle de filtro arredondado. Colunas proporcionais (`clamp(204px, 15.5vw, 248px)`, `rounded-md overflow-hidden`) com rolagem horizontal (wheel, arraste e barra customizada com `border-radius: 9999px`) e coluna fantasma `+ Nova coluna` (`rounded-md`). Acima das colunas, uma **Edge Rail** dedicada exibe indicadores coloridos por estado (`rounded-sm`) para colunas fora da área visível (borda sólida, sem linha inferior, escala e opacidade proporcionais à proximidade). Cards (`rounded-md`) trazem código (`rounded-sm`), prioridade (`Crítica` com borda `status-error-border` e `rounded-sm`), título em DM Sans 400, barra de progresso unificada em azul `primary` (`rounded-full`), avatar circular, porcentagem e comentários.
+- **Lista e Arquivados:** tabela para leitura e comparação de tarefas. Quadro e Lista compartilham busca e filtros por projeto, pessoa, prioridade e estado. **Pessoas** exibe avatar ou iniciais circulares quando não há foto de perfil.
+- **Detalhe da tarefa (modal conectado aos cards):** modal amplo (`max-w-[1360px] h-[92dvh] rounded-lg`) com cabeçalho à esquerda trazendo **ID da tarefa** em azul `primary` (`TC-489`), **Projeto** (`CASHIA`), **Estado** (sem ícone) e **Prioridade**, todos em Space Mono `rounded-sm` **sem sombra**; à direita, `Solicitar atenção`, `Editar tarefa` (com ícone de lápis e rótulo por extenso), `Excluir tarefa` e fechar `×` (`rounded-sm`). Na coluna esquerda, título da tarefa (`24px` Plus Jakarta Sans 700) e descrição (`20px` DM Sans 400, incluindo trechos de código) ficam **sem caixa**, separados por linha sutil; na base, as abas **Comentários**, **Anexos** e **Histórico** (`rounded-sm`) iniciam fechadas e sobem ao clicar. Quando abertas, a barra exibe à direita o botão de recolher com seta para baixo (`v`, na mesma altura das abas) e, especificamente em **Comentários**, o botão **Expandir / Voltar**, que oculta apenas a descrição e mantém o título da tarefa visível no topo para estender a lista de comentários pelo restante da área. Os comentários usam linhas limpas sem borda ou caixa, com fundo alternado suave (`surface` e `surface-container`), divisória sutil, autor em Plus Jakarta Sans 700, horário em Space Mono e texto em DM Sans 400 recuado após o círculo de iniciais (alinhado ao nome), além de rótulo e campo de novo comentário (`rounded-sm`) também em DM Sans 400. Na coluna direita de resumo, **Solicitante** (`ink`), **Responsáveis** (`primary`, com quebra automática para múltiplos responsáveis) e **Homologador** (`accent`) usam blocos individuais (`rounded-md overflow-hidden`) com faixa de etiqueta soldada no topo; abaixo, **Progresso** (`rounded-full`), **Estado**, **Prioridade**, **Projeto** e **Fluxo** usam títulos em Plus Jakarta Sans 700 com linha sutil próxima ao título e conteúdo em DM Sans 400 (`body-lg`).
+- **Login:** layout dividido no desktop com painel institucional escuro à esquerda (assinatura clara, cubo Fluxo em destaque, *“Seu trabalho. Em sintonia.”*) e painel de acesso à direita (*“Bom ter você por aqui.”*, botão Google, e-mail/senha, alternância de tema e rodapé *“Clareza em cada etapa.”*).
+- **Movimento:** transições mecânicas de 80 ms; variações de progresso, modais, arraste, notificações e carregamento no CSS, respeitando `prefers-reduced-motion`.
+- **Modos de layout do board (Padrão e Alto Contraste):** o SyncBoard compartilha integralmente a mesma paleta, tipografia, estrutura de navegação e posicionamento de dados entre duas opções selecionáveis de layout:
+  - **Modo Padrão (Moderno):** bordas sutis de `1px` (`outline-variant`), cantos arredondados amplos (`6/10/12/16/20 px` + `full` em botões de ação, barras de progresso e pílulas de status), barra superior translúcida (`backdrop-blur-md`), cabeçalhos de coluna limpos com contador em pílula alinhado à direita e elevação ambiente suave (`shadow-xs` / `shadow-sm` / `shadow-md`) com transição fluida (`180ms cubic-bezier(0.2, 0, 0, 1)`).
+  - **Modo Alto Contraste (Neubrutalismo Arredondado):** bordas espessas de `2px solid` em `ink` (`#111827` no claro; `#F5F7FA` no escuro), cantos arredondados (`6/10/12/16 px` + `9999px` em pílulas e avatares), sombras sólidas deslocadas sem desfoque (`2px 2px 0px` em etiquetas, filtros e colunas; `3px/4px` em botões e controles; `6px` em modais) e física tátil mecânica em duas etapas (hover eleva, clique zera a sombra) para máxima separação visual e contraste.
 
-### 3.3 Badges de status (`.sb-badge[data-status]`) — 12px/700, radius 7px, padding 4px 8px
-Cada etapa tem um ícone textual + par de cores (fundo / texto). Batem 1:1 com `brand-tokens.json.status`:
-| Status (`data-status`) | Rótulo | Fundo | Texto | Ícone |
-|---|---|---|---|---|
-| `todo` | Fila | `#EDF1F6` | `#495A70` | ○ |
-| `stopped` | Parado | `#FFF1DD` | `#8C5000` | Ⅱ |
-| `inprogress` | Andamento | `#EAF0FF` | `#214CC8` | → |
-| `homologation` | Homologação | `#F2EAFB` | `#713AA3` | ◇ |
-| `publication` | Publicação | `#E4F3ED` | `#17674D` | ↗ |
-| `error` | Erro | `#FFF0EE` | `#A62A24` | ! |
-> Nota de domínio (do próprio pilot): "Publicação" é etapa **ativa**; "Parado" não presume impedimento técnico; a **cor do projeto** é um dado independente do status.
+Icons: Phosphor
 
-### 3.4 Campos (`.sb-field`)
-- **Input/Textarea/Select** (`.sb-input`/`.sb-textarea`/`.sb-select`): fundo `#FFFFFF` (dark `#1B2536`), texto `#111827` (dark `#F5F7FA`), borda `1px #7B8798` (dark `#91A1B8`), radius 7px, padding 12px, fonte 14px/400.
-- **Label** (`.sb-label`): 14px/700, cor ink. **Ajuda** (`.sb-help`): 12px/400, muted `#526174` (dark `#B5C1D0`). **Erro** (`.sb-error`): 12px/400, `#A62A24` (dark `#FFB6AD`); input com erro usa `aria-invalid="true"` e borda vermelha.
-- **Foco:** anel `#244FDB`, 3px, offset 3px (acessível).
+```yaml
+typography:
+  display-lg:
+    fontFamily: "Plus Jakarta Sans"
+    fontSize: 28px
+    fontWeight: 800
+    lineHeight: 34px
+    letterSpacing: -0.5px
+  headline-lg:
+    fontFamily: "Plus Jakarta Sans"
+    fontSize: 22px
+    fontWeight: 700
+    lineHeight: 28px
+    letterSpacing: -0.25px
+  title-md:
+    fontFamily: "Plus Jakarta Sans"
+    fontSize: 16px
+    fontWeight: 700
+    lineHeight: 24px
+    letterSpacing: 0px
+  column-title:
+    fontFamily: "Plus Jakarta Sans"
+    fontSize: 18px
+    fontWeight: 700
+    lineHeight: 24px
+    letterSpacing: 0px
+  page-title:
+    fontFamily: "Bebas Neue"
+    fontSize: 38px
+    fontWeight: 400
+    lineHeight: 42px
+    letterSpacing: 0.75px
+  page-subtitle:
+    fontFamily: "DM Sans"
+    fontSize: 14px
+    fontWeight: 400
+    lineHeight: 21px
+    letterSpacing: 0px
+  task-title:
+    fontFamily: "DM Sans"
+    fontSize: 15px
+    fontWeight: 400
+    lineHeight: 20px
+    letterSpacing: 0px
+  brand:
+    fontFamily: "Syne"
+    fontSize: 18px
+    fontWeight: 600
+    lineHeight: 24px
+    letterSpacing: -0.25px
+  mono-tag:
+    fontFamily: "Space Mono"
+    fontSize: 10.5px
+    fontWeight: 400
+    lineHeight: 14px
+    letterSpacing: 0.5px
+  body-lg:
+    fontFamily: "DM Sans"
+    fontSize: 16px
+    fontWeight: 400
+    lineHeight: 24px
+    letterSpacing: 0px
+  body-md:
+    fontFamily: "DM Sans"
+    fontSize: 14px
+    fontWeight: 400
+    lineHeight: 21px
+    letterSpacing: 0px
+  label-lg:
+    fontFamily: "Plus Jakarta Sans"
+    fontSize: 13px
+    fontWeight: 700
+    lineHeight: 18px
+    letterSpacing: 0.2px
+  label-sm:
+    fontFamily: "Plus Jakarta Sans"
+    fontSize: 11.5px
+    fontWeight: 700
+    lineHeight: 16px
+    letterSpacing: 0.25px
+```
 
-### 3.5 Contêineres e feedback
-- **Painel** (`.sb-panel`): fundo branco (dark `#1B2536`), borda `1px #DCE2EA` (dark `#3B4A60`), radius 12px, padding 24px.
-- **Card** (`.sb-card`): igual, radius 9px, padding 16px.
-- **Avatar** (`.sb-avatar`): círculo (`border-radius: 50%`), fundo `#111827`, iniciais em `#D6F46A`, 40px, fonte 14px/700.
-- **Notice** (`.sb-notice`): fundo surface (dark ink), borda forte, radius 9px, padding 16px; variante `--error` com borda/realce vermelho. Spinner (`.sb-spinner`) para carregamento.
-- **Empty** (`.sb-empty`): borda **tracejada** forte, radius 9px, padding 32px 16px, com o símbolo da marca + título + metadado.
-- **Modal** (`.sb-modal`, `<dialog>`) e **Toast** (`.sb-toast`, `role="status"`, `aria-live="polite"`) existem no pilot; capturar interação no `web/`.
+```yaml
+spacing:
+  xs: 4px
+  sm: 8px
+  md: 12px
+  lg: 16px
+  xl: 24px
+  2xl: 32px
+```
 
-## 4. Telas capturadas
+```yaml
+rounded:
+  sm: 6px
+  DEFAULT: 10px
+  md: 12px
+  lg: 16px
+  user: 12px
+  full: 9999px
+```
 
-### 4.1 Login (`app/login.html`) — alta fidelidade
-Layout **split** em duas colunas:
-- **Esquerda (painel escuro `#111827`):** logo (cubo + "SyncBOARD") no topo; cubo grande; headline "Seu trabalho." + "Em sintonia." (segunda linha em **lima `#D6F46A`**); subtítulo muted; rodapé "SyncBOARD · Clareza em cada etapa.".
-- **Direita (painel claro):** card branco com chip "Seu espaço de trabalho" (fundo lavanda/azul claro, texto action), título "Bom ter você por aqui.", texto de apoio, **botão "Entrar com Google"** (cobalto `#244FDB`, com o "G" colorido), divisor, nota "Acesso restrito à equipe autorizada.". Botão "Tema" no canto superior direito.
-- **Responsivo:** no mobile as colunas empilham (capturado em 390px).
+```yaml
+motion:
+  state-change:
+    duration: 80ms
+    delay: 0ms
+    timingFunction: linear
+  surface-enter:
+    duration: 150ms
+    delay: 0ms
+    timingFunction: cubic-bezier(0.2, 0, 0, 1)
+  surface-exit:
+    duration: 120ms
+    delay: 0ms
+    timingFunction: cubic-bezier(0.3, 0, 1, 1)
+```
+## 4. Assets criados pela Cashia
+Caminhos abaixo relativos ao repositório. Os arquivos em `web/public/brand/` são servidos com prefixo `/brand/`. O [manifesto da marca](https://github.com/techtravelcash/syncboard/blob/a8a40aacaa3bc0ac80afa73e95f297da4702f8d0/web/public/brand/manifest.json) registra a origem TC-443, a revisão TC496 e os hashes dos vetores. A publicação da TC496 foi confirmada no histórico; a grafia está visível no login atual.
+| Asset | Origem, aplicação e evidência |
+|---|---|
+| `logo-primary-dark.svg` | **TC-443/TC496.** Assinatura colorida com lettering claro para fundo escuro. Confirmada no painel desktop e entre as variantes mobile embutidas no login público; referenciada também em `Login.tsx`. |
+| `logo-primary-light.svg` | **TC-443/TC496.** Assinatura colorida com lettering navy para fundo claro. Identificada na variante mobile clara embutida no HTML do login público. |
+| `mark-primary.svg` | **TC-443/TC496.** Cubo modular colorido sem lettering; integrado à sidebar React (`Sidebar.tsx`), ao lado do nome textual. |
+| `favicon.svg` | **TC-443/TC496.** Cubo simplificado para a aba; confirmado embutido no login e referenciado no `web/index.html`. No manifesto tem o mesmo hash de `mark-small.svg`. |
+| `cube-assembly-512.gif` | **TC-461.** Montagem do cubo, 512 × 512, ciclo de cerca de seis segundos na entrega original. Integrada à área institucional do login; a tela pública usa recursos embutidos. |
+| `cube-assembly-128.gif` | **TC-461.** Versão 128 × 128 para carregamento. Integrada a `CubeSpinner.tsx`: abertura/entrada no app e espera de dados da Home, Quadro, Lista e Arquivados, conforme código. |
+| `cube-static-512.png` | **TC-461.** Frame estático 512 × 512, previsto para movimento reduzido no login público. O PNG quadrado embutido foi identificado no login; não há troca para esse arquivo no componente de loading React inspecionado. |
+| Avatar da Cashia | **TC-472.** Foto da identidade da Cashia reaproveitada como imagem de perfil Google. A aplicação no Syncboard foi confirmada em 08/10. É um asset de perfil, não do kit `/brand/`; a permanência da mesma foto não foi reconfirmada nesta revisão. |
+**Variantes entregues no kit, sem uso identificado nas referências atuais examinadas:** `logo-primary-mono-light.svg`, `logo-primary-mono-dark.svg` (assinaturas monocromáticas); `mark-primary-light.svg` (mesmo hash de `mark-primary.svg`), `mark-primary-mono.svg`, `mark-primary-mono-dark.svg` (símbolos completos); `mark-small.svg`, `mark-small-mono.svg`, `mark-small-mono-dark.svg` (símbolos reduzidos; o desenho colorido reduzido está em uso como favicon). Estar no manifesto não prova que o arquivo seja carregado por uma tela.
+A biblioteca Phosphor nos componentes React, Lucide no login público, Google Fonts e o ícone do Google são dependências externas ou marcas de terceiros, não assets autorais da Cashia.
+## 5. Referências de design entregues separadamente
+O manual `Syncboard-manual-visual.pdf`, as pranchas `syncboard-paleta.png` e `syncboard-apoio.png`, e os arquivos `syncboard-cores.css` e `syncboard-apoio.css` foram entregues como **referência e simulação** em 27/10, não como implantação. A prancha `TC496-Proposta-SyncBoard.png` registra a proposta do logo; quem roda no produto são os SVGs, não a prancha. Também não classifiquei como runtime os mockups TC-443/TC-467/TC491, as alternativas “NT” e as capturas arquivadas em `docs/design-reference/`.
+- **Secundária para gráficos (referência):** azul profundo `#193AA6`, azul luminoso `#6484E8`, névoa `#EAF0FF`; lima profundo `#7F9F28`, médio `#B8D94F`, suave `#EFF8D0`; slate profundo `#34445B`, médio `#8493A7`, suave `#E8EDF3`.
+- **Apoio (referência):** destrutivo `#C43D4D` / hover `#A72F3E`; aviso `#A65B0A` / hover `#874807`; informação `#244FDB`; sucesso em lima `#D6F46A` com texto navy. O vermelho e o âmbar do guia não substituem os tokens já usados no produto.
+## Fontes para manutenção
+- [Login público](https://syncboard.travelcash.me/login): marca, favicon, tipografia e composição de acesso.
+- [Tokens React](https://github.com/techtravelcash/syncboard/blob/a8a40aacaa3bc0ac80afa73e95f297da4702f8d0/web/src/styles/theme.css), [primitivos](https://github.com/techtravelcash/syncboard/blob/a8a40aacaa3bc0ac80afa73e95f297da4702f8d0/web/src/styles/base.css) e [estilos das telas](https://github.com/techtravelcash/syncboard/blob/a8a40aacaa3bc0ac80afa73e95f297da4702f8d0/web/src/styles/app.css): referência para valores ativos no código.
+- [Kit original e tokens](https://github.com/techtravelcash/syncboard/blob/a8a40aacaa3bc0ac80afa73e95f297da4702f8d0/app/assets/brand-v2/brand-tokens.json), [TC496: revisão da marca](https://github.com/techtravelcash/syncboard/commit/b77f66a27e29c240c0d97711d2d615d29f7d29e8), [TC-461: animação](https://github.com/techtravelcash/syncboard/commit/9c754af1757f2fa123d8739de8ebc26103b9f7f1) e [captura histórica do design system](https://github.com/techtravelcash/syncboard/blob/a8a40aacaa3bc0ac80afa73e95f297da4702f8d0/docs/DESIGN-SYSTEM.md). Em divergências de escala e comportamento, este inventário distingue o kit histórico, o código React e a tela pública observada.
 
-### 4.2 Pilot de componentes (`app/ui-v2.html`)
-Showcase completo da biblioteca acima (marca em escala, botões, chips, campos, badges, estado vazio, carregamento/erro, modal, toast), em claro e escuro — é a **referência canônica de componentes** para o `web/`.
+## Components
 
-## 5. Telas reais (layout) — capturado
+Component implementations live as individual HTML sticker sheet files in
+`components/`. Each file contains the canonical, styled HTML components with
+`<!-- COMPONENT: name -->` comment markers. Read each file before use.
 
-Referência em `docs/design-reference/real/` (screenshots do app em produção: `real-lista.webp`, `real-quadro.webp`, `real-detalhe-topo.png`, `real-detalhe-comentarios.png`). O layout real é mais rico que o scaffold inicial — pontos principais:
-
-### 5.1 Shell / navegação — **sidebar à esquerda** (não top-bar)
-Coluna fixa à esquerda (fundo escuro `ink`), de cima para baixo:
-- **Marca:** cubo + "SyncBOARD".
-- **Seletor de WORKSPACE:** avatar/badge + nome ("SyncBoard NT") com dropdown.
-- **Seletor de BOARD:** ícone + nome ("Quadro de trabalho") com dropdown.
-- **Seção TRABALHO:** Home · Quadro (com badge de contagem, ex. `7`) · Lista · Arquivados. Item ativo destacado em **lima** (`accent`).
-- **Seção PROJETOS:** lista de projetos com ponto colorido + nome + contagem `ativas/total` (ex. "SBNT 5/49", "Teste de Capacidade 2/5"). → alimentado por `GET /api/getProjectTaskCounts` (`{project, active, total}`).
-- **Seção CONFIGURAÇÃO:** Workspace · Boards · Users.
-- **Rodapé:** card do usuário atual (avatar + nome + cargo "Mobile Architect" + ícone de ajustes).
-
-> Workspace/Board aparecem como seletores, mas o backend atual **não tem entidades de workspace/board** — tasks só têm `project` (string). Tratar esses seletores como estrutura de navegação (hoje efetivamente um workspace/board únicos); projetos são derivados de `getProjectTaskCounts`.
-
-### 5.2 Barra superior + cabeçalho + filtros
-- **Top bar:** breadcrumb ("Espaço de trabalho / Lista"), à direita **sino de notificações** + avatar do usuário.
-- **Cabeçalho:** eyebrow "SYNCBOARD", título (ex. "Lista de tarefas" / "Quadro de trabalho"), subtítulo, e botão **"+ Nova Tarefa"** (cobalto) à direita.
-- **Barra de filtros:** busca "Buscar por título ou ID" + selects "Todos os projetos / usuários / prioridades / estados" + "Limpar".
-- **Linha de controle:** "N tarefas encontradas", ordenação (ex. "Criação · decrescente") e **toggle de visão Quadro | Lista**.
-
-### 5.3 Quadro (Kanban)
-- Colunas por status com ícone + nome + **contagem** e **borda superior colorida** por status (Fila cinza, Parado laranja, Andamento azul, Homologação roxo, Publicação verde).
-- **Card:** `TC-id` · prioridade (bandeira + "Média") · prazo ("Sem prazo") · menu "…"; **título**; chip do projeto (ponto + nome); **"Progresso informado"** com barra + `%`; rodapé com **avatares em fluxo** (responsável/encaminhamentos: `avatar → avatar → avatar`) e **contador de comentários** (💬 N).
-- Coluna vazia: "Nenhuma tarefa nesta etapa." (tracejado).
-
-### 5.4 Lista (tabela)
-Colunas: **Tarefa** (TC-id · projeto, título, "Criação: data · N anexos") · **Estado** (badge) · **Solicitante** · **Responsáveis** · **Homologador** ("Não informado" quando ausente) · **Prioridade** (bandeira) · **Prazo** · **Progresso** (barra + %) · ação de excluir (lixeira).
-
-### 5.5 Detalhe da tarefa (modal, 2 colunas)
-- **Cabeçalho:** chip `#TC-id` + chip de status; botão X.
-- **Coluna esquerda (conteúdo):** título; blocos com **borda colorida à esquerda**: "Descrição da Tarefa" (verde), "Atualização de Progresso" (azul, com badge de %), "Orientação de Continuidade" (roxo — `continuityInstructions`). Abaixo, **abas**: **Comentários (N) · Anexos (N) · Histórico**. Comentários têm editor rich-text (toolbar B/I/U/lista), placeholder "Escreva um comentário (use @ para mencionar)…", botão enviar (avião cobalto) e botão "Adicionar" (anexo); texto de ajuda ("Enter envia; Shift+Enter…").
-- **Coluna direita ("Resumo"):** Projeto (chip), Prioridade, Prazo; **"Fluxo"** = timeline vertical (Solicitante → Responsável → Responsável principal → Homologador) com carimbos de data e marcações como "Atenção solicitada" — montado de `requester` + `assignmentHistory` + `pendingAlerts` + `homologador`. Barra de **Progresso %**. Ações: **"Marcar reunião"** e **"Chamar atenção"** (= `signalResponsible`).
-- **Rodapé:** "Alterações e comentários usam as ações desta tarefa." · **Fechar** · **Editar tarefa** (cobalto).
-
-### 5.5.1 Detalhe — abas, histórico, ações e edição (prints adicionais)
-Referência: `real-detalhe-historico.png`, `real-detalhe-homologacao.png`, `real-detalhe-editar.png`, `real-detalhe-anexos.png`.
-- **Aba Histórico:** timeline (mais recente no topo). Cada item = ícone redondo por tipo (lápis = `edited`, megafone = `attention_requested`, "+" = `created`), texto da ação em negrito (status/nomes em bold), sub-linhas (ex.: "Responsável pela continuidade: …", "Orientação de continuidade: …", "Editou: Responsáveis") e carimbo (data, hora). Vem de `task.history` (`description` em HTML com `<br>`).
-- **Aba Anexos:** cada anexo = ícone de arquivo + nome + legenda ("Vinculado à tarefa" ou "Arquivo com link") + botão visualizar (olho); no modo edição também excluir (lixeira).
-- **Ações (coluna direita) por status:**
-  - `homologation`: **Aprovar** (cobalto), **Encaminhar** (secundário), **Reprovar** (contorno vermelho) — mapeiam para `updateTask` com `homologationAction` approve/forward/reject. Encaminhar pede novo responsável + orientação.
-  - demais status: **Chamar atenção** (= `signalResponsible`) e **Marcar reunião** (calendário — a confirmar).
-- **Editar tarefa** (botão no rodapé) abre um **formulário** (print `real-detalhe-editar.png`): Título (+ "Melhorar título com IA" = `improveTitle`), Descrição, Anexos (+ Adicionar); coluna direita: Link DevOps/externo (`azureLink`), Responsáveis (chips; o primeiro é o principal), Status, Projeto (+ seletor de cor → `updateProjectColor`), Prioridade, Prazo (+ "Sem data"). Rodapé: Cancelar / Salvar Tarefa. → próximo passo após o detalhe.
-
-### 5.6 Pontos novos observados (contrato/dados)
-- **`progress`** (0–100) existe na tarefa (barra "Progresso"; `updateTask` seta `progress:100` ao aprovar homologação). Documentar como campo no `docs/API.md` (adendo da Fase 1b).
-- **"Marcar reunião"** sugere integração de **calendário** — reconcilia o escopo Google `auth/calendar` (que eu havia marcado como "não usado"); confirmar se cria evento (pode ser feature parcial/planejada).
-- **"Chamar atenção"** = `POST /api/signalResponsible/{id}`; o selo de alerta no card/fluxo = `pendingAlerts`.
-- Card/linha mostram **contagem de anexos** e **de comentários** (derivados dos arrays embutidos).
-- **Fluxo de responsáveis (card e Resumo):** derivado de `requester` + `assignmentHistory`. 1º = **Solicitante** (quem criou; ausente → "Não registrado"/NR). Depois a **cadeia de responsáveis** ao longo do tempo (cada passo = o conjunto de responsáveis daquele momento); troca de responsável vira uma **seta** para o próximo; responsáveis simultâneos aparecem **agrupados** (avatares sobrepostos). O passo atual é destacado e o primeiro dele é "Responsável principal". Quando há troca anterior ao primeiro registro (`assignmentHistory[0].from` não vazio), mostra "Histórico parcial: trocas anteriores não registradas". Por fim o **Homologador** (ausente → "Não informado"/NI). No card, o fluxo é compacto (solicitante … últimos passos com seta).
-
-### 5.7 Ainda sem referência (opcional)
-Home, Pessoas (Users), Arquivados, painel de Notificações (conteúdo do sino) e os seletores de Workspace/Board abertos. Não bloqueiam o avanço; peço quando chegarmos nessas telas.
-
-## 6. Próximo uso (no `web/`)
-Estes tokens viram a única fonte de tema (CSS vars + config do Tailwind), e os componentes acima viram os primeiros componentes React. Nenhuma linha de `custom.css`/`*-v2.css` é portada — reproduz-se a partir destes valores + da referência renderizada.
+- **Badge** → `@components/badge.html` — `badge-numeric`, `badge-dot`
+- **Button** → `@components/button.html` — `button-primary`, `button-icon`, `button-with-icon`
+- **Card** → `@components/card.html` — `card-elevated`, `card-action`, `card-interactive`, `card-interactive-2`
+- **Table** → `@components/table.html` — `table-standard`, `table-interactive`, `table-selectable`
+- **Typography** → `@components/typography.html` — `typography-display`, `typography-body`, `typography-label`

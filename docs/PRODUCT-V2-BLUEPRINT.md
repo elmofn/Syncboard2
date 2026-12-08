@@ -159,11 +159,12 @@ tarefa*, não um papel global.)
 Tabelas principais (campos essenciais; `id` uuid, `createdAt`, `updatedAt` em
 todas; FKs com `workspaceId`):
 
-- **Workspace** — `id, name, slug, plan, stripeCustomerId, defaultSkin` (skin
-  padrão da empresa; ver Seção 7.1)
+- **Workspace** — `id, name, slug, plan, stripeCustomerId, defaultSkin`
+  (`'padrao' | 'alto-contraste'`; skin padrão da empresa; ver Seção 7.1)
 - **User** — `id, clerkUserId, email, name, avatarUrl` (identidade global)
-- **Membership** — `workspaceId, userId, role, uiSkin` (`uiSkin` = preferência de
-  skin do usuário naquele workspace; `null` = herda `defaultSkin`; único por par)
+- **Membership** — `workspaceId, userId, role, uiSkin` (`uiSkin` = override de skin
+  do usuário naquele workspace; `null` = herda `defaultSkin`; único por par).
+  *Tema (claro/escuro) é eixo à parte, guardado local no front — não no banco.*
 - **Project** — `workspaceId, name, color`
 - **Task** — `workspaceId, projectId, numericId (por workspace), title,
   description, status(enum), priority, progress, missingToComplete,
@@ -215,50 +216,84 @@ Do app atual, portar como **regras de negócio testadas** (referência:
 
 ## 7.1 Theming / Skins (aparência modular)
 
-O quadro pode vestir **várias "roupas" (skins)** sobre os **mesmos dados, na mesma
-posição** da tela. Troca-se a aparência (cores, tipografia, cantos, sombras,
-densidade, texturas) **sem tocar em dado, lógica ou layout**. É diferencial de
-produto (cada empresa/pessoa escolhe o visual) e barato de manter — desde que
-nasça desacoplado.
+> **Fonte da verdade visual:** `docs/DESIGN-SYSTEM.md` (design system do SyncBoard,
+> com tokens, as 5 fontes, as duas skins e os componentes). Esta seção define só
+> **como** esse design vira arquitetura; os **valores** vêm de lá.
 
-**Três níveis (só o 1º entra agora):**
-1. **Skin** — mesma estrutura e posição, muda só o estilo. **É o escopo cravado.**
-2. **View preset** — muda o *arranjo* dos mesmos dados (kanban ↔ lista ↔ timeline).
-   Feature de venda; entra no roadmap pós-núcleo (Fase 1+), não no MVP.
-3. **Dashboard modular** (blocos reposicionáveis/arrastáveis) — bem depois, se um dia.
+O quadro veste **"roupas" (skins)** sobre os **mesmos dados, na mesma posição** da
+tela. **Isso já existe na marca:** o design system entrega **dois modos de
+layout** — **Padrão (Moderno)** e **Alto Contraste (Neubrutalismo Arredondado)** —
+que "compartilham integralmente a mesma paleta, tipografia, estrutura de navegação
+e posicionamento de dados". Ou seja, as **duas primeiras skins já estão
+especificadas**; a arquitetura só precisa nascer desacoplada para suportá-las (e
+as próximas) de graça.
 
-**Regra de ouro:** dado e lógica **nunca** sabem qual skin está ativa. Componentes
-recebem dados e emitem eventos; a aparência vem **de fora**, via tokens.
+### Dois eixos independentes
+- **Tema** (`data-theme`): **claro / escuro** — preferência guardada localmente.
+- **Skin** (`data-skin`): **padrao / alto-contraste** — preferência de produto
+  (por workspace/usuário, ver Seção 6).
 
-**Mecânica (contrato de tokens):**
-- **Tokens em CSS custom properties** (já é o padrão do `web/` atual). Existe um
-  **conjunto fechado de tokens** que *toda* skin obrigatoriamente define
-  (`--surface`, `--text`, `--radius`, `--font`, `--shadow`, `--density`, …).
-- **Um atributo no topo:** `<html data-skin="aurora">`. Trocar skin = trocar o
-  atributo. Zero re-render de lógica, zero remonte de componente.
-- **Cada skin é um arquivo de tokens** (`skins/aurora.css`, `skins/mono.css`,
-  `skins/glass.css`) que **só redefine os valores** das variáveis — **nunca**
-  remarca HTML nem muda posição.
+São **ortogonais**: 2 skins × 2 temas = **4 combinações**, todas válidas. O
+componente não conhece nenhum dos dois; lê só tokens.
+
+### O que é FIXO (compartilhado entre todas as skins)
+Paleta de marca e de estado, as **5 fontes por papel** (Syne=marca,
+Bebas Neue=título de página, Plus Jakarta Sans=títulos/labels/botões,
+DM Sans=corpo/cards, Space Mono=códigos/%/horários), a escala de espaçamento
+`4/8/12/16/24/32`, a navegação (sidebar navy, top bar) e a **posição de todo
+dado**. Skin **não toca** nisso.
+
+### O que a SKIN controla (contrato fechado de tokens)
+Só estes tokens mudam entre skins — nada mais:
+```
+--border-width       espessura da borda
+--border-role        papel que vira borda (outline-variant | ink)
+--shadow-style       ambiente c/ blur | sólida deslocada sem blur
+--radius-set         conjunto de raios aplicado
+--motion             curva + duração + "física" da interação
+--surface-treatment  opaca | translúcida (backdrop-blur)
+```
+
+**Skin `padrao` (default):** borda `1px outline-variant`; raios `6/10/12/16/20 +
+full`; top bar translúcida (`backdrop-blur`); sombra ambiente (`xs/sm/md`),
+transição `180ms cubic-bezier(.2,0,0,1)`.
+
+**Skin `alto-contraste`:** borda `2px solid ink`; raios `6/10/12/16 + 9999`;
+sombra **sólida deslocada sem blur** (`2px 2px 0` em etiquetas/filtros/colunas,
+`3–4px` controles, `6px` modais); física tátil em 2 etapas (hover eleva, clique
+zera) `80ms linear`.
 
 ```css
 /* contrato: estes tokens SEMPRE existem; cada skin só muda o VALOR */
-:root             { --surface:…; --text:…; --radius:…; --font:…; --shadow:… }
-[data-skin=mono]  { --surface:…; --radius:0;  --shadow:none }
-[data-skin=glass] { --surface:…; --shadow:…;  --backdrop:blur(…) }
+[data-skin=padrao]         { --border-width:1px; --border-role:var(--outline-variant);
+                             --shadow-style:ambient; --surface-treatment:translucent }
+[data-skin=alto-contraste] { --border-width:2px; --border-role:var(--ink);
+                             --shadow-style:hard-offset; --surface-treatment:opaque }
 ```
 
-**Onde a preferência mora (ver Seção 6):**
-- `Workspace.defaultSkin` — a skin padrão da empresa (dono pode padronizar).
-- `Membership.uiSkin` — override por usuário naquele workspace (`null` = herda a
-  do workspace). Front resolve: `uiSkin ?? defaultSkin ?? 'base'`.
+**Regra de ouro:** dado e lógica **nunca** sabem qual tema/skin está ativo.
+Componente consome `var(--token)` — zero hex, zero px mágico, zero `box-shadow`
+literal. Trocar skin = trocar o atributo no `<html>`; zero re-render, zero remonte.
 
-**Limite do escopo "skin":** enquanto a diferença for **só estilo**, é um arquivo
-de tokens novo e nada mais. No dia em que uma skin precisar mudar **estrutura**
-(não só aparência), aí vira **variante de componente** via um pequeno *registry* —
-mas só quando a necessidade aparecer, nunca antecipado.
+**Movimento:** base compartilhada (`state-change 80ms linear`, `surface-enter
+150ms`, `surface-exit 120ms`); a skin modula a física. Sempre respeitar
+`prefers-reduced-motion`.
 
-**Investimento-chave:** **travar o contrato de tokens cedo.** É o que faz 3 (ou 30)
-skins saírem baratas. Se cada skin inventar token próprio, o sistema apodrece.
+### Níveis além da skin (fora do MVP)
+1. **Skin** — mesma estrutura/posição, muda estilo. **É o escopo de agora** (as 2 acima).
+2. **View preset** — muda o *arranjo* dos mesmos dados (kanban ↔ lista ↔ timeline).
+   Feature de venda; roadmap pós-núcleo (Fase 1+).
+3. **Dashboard modular** (blocos arrastáveis) — bem depois, se um dia.
+
+**Limite do escopo "skin":** enquanto a diferença for **só aparência**, é um
+arquivo de tokens e nada mais. Se uma skin precisar mudar **estrutura**, aí vira
+**variante de componente** via um pequeno *registry* — só quando aparecer a
+necessidade, nunca antecipado.
+
+**Investimento-chave:** **travar o contrato de tokens cedo** (o conjunto FIXO + os
+6 tokens de skin). É o que faz a 3ª, 4ª… skin saírem de graça. Marca intocável: o
+cubo 3×3 e o wordmark vêm dos SVGs do kit (`/brand/`), geometria preservada; skin
+muda o fundo atrás da marca, nunca a marca.
 
 ---
 
